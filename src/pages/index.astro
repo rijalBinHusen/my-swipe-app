@@ -1,0 +1,152 @@
+---
+// src/pages/index.astro
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4-Way Swipe Color Changer</title>
+    <style>
+      :root {
+        --bg-color: #1e1e2e;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body, html {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family: system-ui, -apple-system, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .container {
+        width: 100vw;
+        height: 100vh;
+        background-color: var(--bg-color);
+        transition: background-color 0.4s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        touch-action: none; /* Prevents default browser scroll on mobile */
+      }
+
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+      }
+
+      p {
+        font-size: 1.1rem;
+        opacity: 0.85;
+      }
+
+      .hint {
+        margin-top: 2rem;
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(8px);
+        border-radius: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" id="swipe-container">
+      <h1 id="direction-text">Swipe Anywhere</h1>
+      <p id="color-hex">#1E1E2E</p>
+      <div class="hint">Up, Down, Left, or Right</div>
+    </div>
+
+    <script>
+      let startX = 0;
+      let startY = 0;
+      const minDistance = 40; // Minimum swipe distance in pixels
+
+      const container = document.getElementById('swipe-container')!;
+      const directionText = document.getElementById('direction-text')!;
+      const colorHex = document.getElementById('color-hex')!;
+
+      function getRandomColor(): string {
+        const letters = '0123456789ABCDEF';
+        let color = '#';
+        for (let i = 0; i < 6; i++) {
+          color += letters[Math.floor(Math.random() * 16)];
+        }
+        return color;
+      }
+
+      function updateBackground(direction: string) {
+        const newColor = getRandomColor();
+        document.documentElement.style.setProperty('--bg-color', newColor);
+        directionText.textContent = `Swiped ${direction}!`;
+        colorHex.textContent = newColor;
+      }
+
+      // Touch Events
+      container.addEventListener('touchstart', (e: TouchEvent) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+
+      container.addEventListener('touchend', (e: TouchEvent) => {
+        const endX = e.changedTouches[0].clientX;
+        const endY = e.changedTouches[0].clientY;
+
+        const deltaX = endX - startX;
+        const deltaY = endY - startY;
+
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          // Horizontal Swipes
+          if (Math.abs(deltaX) > minDistance) {
+            updateBackground(deltaX > 0 ? 'Right' : 'Left');
+          }
+        } else {
+          // Vertical Swipes
+          if (Math.abs(deltaY) > minDistance) {
+            updateBackground(deltaY > 0 ? 'Down' : 'Up');
+          }
+        }
+      }, { passive: true });
+
+      // Mouse drag fallback for testing on desktop
+      let isMouseDown = false;
+      container.addEventListener('mousedown', (e: MouseEvent) => {
+        isMouseDown = true;
+        startX = e.clientX;
+        startY = e.clientY;
+      });
+
+      container.addEventListener('mouseup', (e: MouseEvent) => {
+        if (!isMouseDown) return;
+        isMouseDown = false;
+        
+        const deltaX = e.clientX - startX;
+        const deltaY = e.clientY - startY;
+
+        if (Math.abs(deltaX) > Math.abs(deltaY)) {
+          if (Math.abs(deltaX) > minDistance) {
+            updateBackground(deltaX > 0 ? 'Right' : 'Left');
+          }
+        } else {
+          if (Math.abs(deltaY) > minDistance) {
+            updateBackground(deltaY > 0 ? 'Down' : 'Up');
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
