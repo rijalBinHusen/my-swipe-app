@@ -1,6 +1,15 @@
 ---
 // VerticalFeed.astro
 ---
+<!-- Memberitahu browser bahwa halaman mendukung mode terang dan gelap -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark">
+
+  <!-- Menyesuaikan warna UI browser (seperti status bar/address bar di perangkat mobile) -->
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+
 <div class="feed-container" id="feedContainer">
   <!-- Hanya 3 elemen DOM statis sebagai "window" (Prev, Current, Next) -->
   <div class="reel-card" data-index="0">
@@ -24,23 +33,47 @@
 </div>
 
 <style>
+:root {
+    --bg-body: #ffffff;
+    --text-main: #000000;
+    --bg-feed: #ffffff;
+    --text-feed: #000000;
+    --bg-card: aliceblue;
+    --text-desc: #555555;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-body: #000000;
+      --text-main: #ffffff;
+      --bg-feed: #000000;
+      --text-feed: #ffffff;
+      --bg-card: #121212;
+      --text-desc: #aaaaaa;
+    }
+  }
 
   body {
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE 10+ */
     overflow: -moz-hidden-unscrollable; /* Firefox */
     overflow: hidden; /* Safari and Chrome */
+    background-color: var(--bg-body);
+    color: var(--text-main);
+  }
+
+  body::-webkit-scrollbar {
+    display: none;
   }
   
   .feed-container {
-    /* position: relative; */
-    /* width: 100vw; */
     height: 100vh;
     overflow: hidden;
-    background-color: #000;
-    color: #fff;
+    background-color: var(--bg-feed);
+    color: var(--text-feed);
     font-family: system-ui, -apple-system, sans-serif;
   }
+
   .reel-card {
     position: absolute;
     top: 0;
@@ -55,17 +88,21 @@
     box-sizing: border-box;
     will-change: transform;
     transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    background-color: var(--bg-card);
   }
+
   .content {
     max-width: 600px;
   }
+
   .title {
-    font-size: 2.5rem;
+    /* font-size: 2.5rem; */
     margin-bottom: 1rem;
   }
+
   .desc {
     font-size: 1.2rem;
-    color: #aaa;
+    color: var(--text-desc);
   }
 </style>
 
@@ -75,7 +112,7 @@
     id: i + 1,
     title: `Konten Video ke-${i + 1}`,
     desc: `Ini adalah deskripsi random untuk konten nomor ${i + 1} guna keperluan testing infinite scroll.`,
-    bg: `hsl(${(i * 40) % 360}, 70%, 20%)`,
+    // bg: `hsl(${(i * 40) % 360}, 70%, 20%)`,
   }));
 
   const totalItems = dummyData.length;
@@ -108,7 +145,7 @@
 
     titleEl.textContent = data.title;
     descEl.textContent = data.desc;
-    card.style.backgroundColor = data.bg;
+    // card.style.backgroundColor = data.bg;
   }
 
   function initPositions() {
